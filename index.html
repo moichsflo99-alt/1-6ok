@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chúc Mừng 1/6 🎈</title>
+    <!-- Sử dụng Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Thư viện hỗ trợ chụp ảnh màn hình để tải Giấy Khen -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Sử dụng font chữ Baloo 2 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Baloo 2', cursive;
+            background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+            overflow-x: hidden;
+        }
+        
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hidden-step {
+            display: none !important;
+        }
+
+        .scanner-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1rem;
+            max-height: 300px;
+            width: 100%;
+            background: #f3f4f6;
+            margin-bottom: 1.5rem;
+        }
+        .scanner-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: contrast(1.2) brightness(0.9);
+        }
+        .laser {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: #10b981;
+            box-shadow: 0 0 20px 5px rgba(16, 185, 129, 0.6);
+            animation: scan 1.5s ease-in-out infinite;
+        }
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        canvas#confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        input[type="radio"]:checked + label {
+            background-color: #fce7f3;
+            border-color: #ec4899;
+            color: #db2777;
+        }
+
+        /* Style đặc biệt cho Phiếu Bé Ngoan */
+        .phieu-be-ngoan {
+            background-color: #fffbeb; /* Vàng nhạt */
+            background-image: radial-gradient(#fde68a 2px, transparent 2px);
+            background-size: 20px 20px;
+            border: 8px solid #ef4444; /* Viền đỏ */
+            border-radius: 16px;
+            position: relative;
+        }
+        .phieu-be-ngoan::before {
+            content: "⭐";
+            position: absolute;
+            top: 10px; left: 10px;
+            font-size: 24px;
+        }
+        .phieu-be-ngoan::after {
+            content: "⭐";
+            position: absolute;
+            top: 10px; right: 10px;
+            font-size: 24px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 relative">
+
+    <canvas id="confetti"></canvas>
+
+    <!-- BƯỚC 1: TẢI ẢNH -->
+    <div id="step-upload" class="glass-card rounded-3xl p-8 max-w-md w-full relative z-10 transition-all duration-300">
+        <div class="text-center mb-6">
+            <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-violet-500 mb-2">
+                Máy Quét Tuổi Thơ 📸
+            </h1>
+            <p class="text-gray-600 font-medium">Hãy tải một bức ảnh của bạn lên để hệ thống phân tích xem "tâm hồn" bạn bao nhiêu tuổi nhé!</p>
+        </div>
+        
+        <div class="flex items-center justify-center w-full">
+            <label for="dropzone-file" class="flex flex-col items-center justify-center w-full h-64 border-2 border-pink-300 border-dashed rounded-2xl cursor-pointer bg-pink-50/50 hover:bg-pink-100/50 transition-all">
+                <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                    <div class="text-6xl mb-4">🤳</div>
+                    <p class="mb-2 text-lg text-gray-600 font-bold">Nhấn để tải ảnh lên</p>
+                    <p class="text-sm text-red-500 font-bold">Nhớ chọn ảnh có rõ khuôn mặt nha! 👦👧</p>
+                </div>
+                <input id="dropzone-file" type="file" class="hidden" accept="image/*" onchange="handleImageUpload(event)" />
+            </label>
+        </div>
+    </div>
+
+    <!-- BƯỚC 2: QUÉT ẢNH -->
+    <div id="step-scanning" class="glass-card rounded-3xl p-8 max-w-md w-full relative z-10 hidden-step flex-col items-center">
+        <h2 class="text-2xl font-bold text-center text-blue-600 mb-4 animate-pulse">🤖 Đang phân tích dữ liệu...</h2>
+        <div class="scanner-container h-64 border-4 border-blue-200">
+            <img id="preview-image" src="" alt="Preview" class="scanner-img">
+            <div class="laser"></div>
+        </div>
+        <p class="text-center text-gray-600 mt-4 font-bold text-lg">Đang đếm mức độ cute...</p>
+    </div>
+
+    <!-- BƯỚC 3: KẾT QUẢ AI -->
+    <div id="step-result" class="glass-card rounded-3xl p-8 max-w-md w-full relative z-10 hidden-step text-center">
+        <div class="text-5xl mb-4">🎯</div>
+        <h2 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-green-500 to-blue-500 mb-4">
+            Bíp Bíp! Đã có kết quả
+        </h2>
+        <div class="bg-white rounded-2xl p-4 mb-6 border-2 border-gray-100 shadow-sm">
+            <p class="text-lg text-gray-500 font-medium mb-2">Hệ thống nhận diện được:</p>
+            <p class="text-2xl font-bold text-gray-800">Giới tính: <span id="ai-gender" class="text-pink-500"></span></p>
+            <p class="text-2xl font-bold text-gray-800">Tuổi tâm hồn: <span id="ai-age" class="text-blue-500"></span></p>
+        </div>
+        
+        <div class="space-y-3">
+            <button onclick="acceptAIGuess()" class="w-full bg-gradient-to-r from-green-400 to-emerald-500 hover:from-green-500 hover:to-emerald-600 text-white font-bold text-xl py-3 rounded-2xl shadow-md transform transition hover:scale-[1.02] active:scale-95">
+                Chuẩn luôn! Nhận quà 🎁
+            </button>
+            <button onclick="rejectAIGuess()" class="w-full bg-white text-red-500 border-2 border-red-200 hover:bg-red-50 font-bold text-lg py-3 rounded-2xl transition-all">
+                AI đoán sai rồi! Sửa lại ❌
+            </button>
+        </div>
+    </div>
+
+    <!-- BƯỚC 4: NHẬP TAY NẾU SAI -->
+    <div id="step-manual" class="glass-card rounded-3xl p-8 max-w-md w-full relative z-10 hidden-step transition-all duration-300">
+        <div class="text-center mb-6">
+            <h1 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-violet-500 mb-2">
+                Sửa Lại Thông Tin ✏️
+            </h1>
+            <p class="text-gray-600 font-medium">Khổ thân máy móc không nhận ra vẻ đẹp này, tự nhập cho chuẩn nhé!</p>
+        </div>
+
+        <div class="space-y-5">
+            <div>
+                <label for="age" class="block text-lg font-bold text-gray-700 mb-2">Bạn năm nay bao nhiêu tuổi?</label>
+                <input type="number" id="age" placeholder="VD: 16, 18..." min="1" max="100" 
+                       class="w-full px-4 py-3 rounded-2xl border-2 border-pink-200 focus:border-pink-500 focus:ring-4 focus:ring-pink-100 outline-none transition-all text-lg font-bold text-gray-700 text-center">
+                <p id="age-error" class="text-red-500 text-sm mt-1 hidden text-center font-medium">Nhập số tuổi vào nha!</p>
+            </div>
+
+            <div>
+                <label class="block text-lg font-bold text-gray-700 mb-2 text-center">Giới tính của bạn?</label>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="relative">
+                        <input type="radio" name="gender" id="male" value="male" class="peer hidden" checked>
+                        <label for="male" class="block text-center cursor-pointer px-4 py-3 border-2 border-gray-200 rounded-2xl font-bold text-gray-600 transition-all hover:bg-gray-50 peer-checked:bg-blue-50 peer-checked:border-blue-500 peer-checked:text-blue-600">
+                            👦 Nam
+                        </label>
+                    </div>
+                    <div class="relative">
+                        <input type="radio" name="gender" id="female" value="female" class="peer hidden">
+                        <label for="female" class="block text-center cursor-pointer px-4 py-3 border-2 border-gray-200 rounded-2xl font-bold text-gray-600 transition-all hover:bg-gray-50 peer-checked:bg-pink-50 peer-checked:border-pink-500 peer-checked:text-pink-600">
+                            👧 Nữ
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="generateWishFromForm()" class="w-full bg-gradient-to-r from-pink-500 to-violet-500 hover:from-pink-600 hover:to-violet-600 text-white font-bold text-xl py-4 rounded-2xl shadow-lg transform transition hover:scale-[1.02] active:scale-95 mt-4">
+                Xem Lời Chúc Mới ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- BƯỚC 5: PHIẾU BÉ NGOAN (HIỂN THỊ LỜI CHÚC) -->
+    <div id="step-wish" class="glass-card rounded-3xl p-6 max-w-lg w-full relative z-10 hidden-step flex-col items-center">
+        
+        <!-- Khung chứa Phiếu bé ngoan để chụp ảnh -->
+        <div id="certificate" class="phieu-be-ngoan p-8 text-center mb-6 w-full shadow-md">
+            <h2 class="text-4xl font-extrabold text-red-600 mb-2 tracking-wide uppercase drop-shadow-sm">
+                Phiếu Bé Ngoan
+            </h2>
+            <div class="w-24 h-1 bg-red-400 mx-auto mb-4 rounded-full"></div>
+            
+            <!-- Ảnh khuôn mặt được ghép vào như ảnh thẻ -->
+            <div class="mx-auto w-24 h-32 p-1 bg-white border-2 border-dashed border-red-300 rounded-xl shadow-sm mb-4 transform -rotate-3 hover:rotate-0 transition-transform relative">
+                <img id="cert-avatar" src="" alt="Avatar" class="w-full h-full object-cover rounded-lg">
+                <div class="absolute -top-2 -right-2 text-2xl">📌</div>
+            </div>
+            
+            <p class="text-gray-700 font-semibold mb-1 text-lg">Hôm nay 1/6, trân trọng cấp cho:</p>
+            <p id="cert-name" class="text-2xl font-extrabold text-blue-700 mb-4 bg-white/60 inline-block px-4 py-1 rounded-xl border border-blue-200"></p>
+            
+            <div class="bg-white/80 p-5 rounded-2xl border-2 border-dashed border-red-300">
+                <p id="cert-content" class="text-xl text-gray-800 leading-relaxed font-medium whitespace-pre-line">
+                    <!-- Nội dung lời chúc -->
+                </p>
+            </div>
+            
+            <div class="mt-6 flex justify-between items-end px-4">
+                <div class="text-left">
+                    <p class="text-sm text-gray-500 font-bold">Ngày 01 tháng 06</p>
+                </div>
+                <div class="text-right">
+                    <div class="text-4xl mb-1">🧸🎈</div>
+                    <p class="text-red-500 font-extrabold text-sm transform -rotate-12">Đã chứng nhận!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Các nút thao tác (không nằm trong ảnh tải về) -->
+        <div class="w-full space-y-3 px-2">
+            <button onclick="downloadCertificate()" id="btn-download" class="w-full bg-red-500 hover:bg-red-600 text-white font-bold text-xl py-3 rounded-2xl shadow-lg transform transition hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2">
+                Tải Phiếu Về Máy 📥
+            </button>
+            <button onclick="resetApp()" class="w-full bg-white text-gray-500 font-bold text-lg py-3 rounded-2xl border-2 border-gray-200 hover:bg-gray-50 transition-all">
+                Quét ảnh người khác 🔙
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let guessedAge = 0;
+        let guessedGender = '';
+        let uploadedImageSrc = ''; // Biến mới để lưu tấm ảnh thẻ
+
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    uploadedImageSrc = e.target.result; // Lưu lại ảnh để dùng cho Giấy khen
+                    document.getElementById('preview-image').src = uploadedImageSrc;
+                    document.getElementById('step-upload').classList.add('hidden-step');
+                    document.getElementById('step-scanning').classList.remove('hidden-step');
+                    
+                    setTimeout(() => { finishScanning(); }, 3000);
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function finishScanning() {
+            guessedAge = Math.floor(Math.random() * 11) + 12; // 12 đến 22
+            guessedGender = Math.random() > 0.5 ? 'male' : 'female';
+            
+            document.getElementById('ai-age').innerText = guessedAge;
+            document.getElementById('ai-gender').innerText = guessedGender === 'male' ? 'Nam 👦' : 'Nữ 👧';
+
+            document.getElementById('step-scanning').classList.add('hidden-step');
+            document.getElementById('step-result').classList.remove('hidden-step');
+            document.getElementById('step-result').classList.add('fade-in');
+        }
+
+        function acceptAIGuess() {
+            processAndShowWish(guessedAge, guessedGender);
+            document.getElementById('step-result').classList.add('hidden-step');
+        }
+
+        function rejectAIGuess() {
+            document.getElementById('step-result').classList.add('hidden-step');
+            document.getElementById('step-manual').classList.remove('hidden-step');
+            document.getElementById('step-manual').classList.add('fade-in');
+            
+            document.getElementById('age').value = guessedAge;
+            if (guessedGender === 'male') {
+                document.getElementById('male').checked = true;
+            } else {
+                document.getElementById('female').checked = true;
+            }
+        }
+
+        function generateWishFromForm() {
+            const ageInput = document.getElementById('age').value;
+            const ageError = document.getElementById('age-error');
+            
+            if (!ageInput || ageInput <= 0) {
+                ageError.classList.remove('hidden');
+                return;
+            }
+            ageError.classList.add('hidden');
+
+            const finalAge = parseInt(ageInput);
+            const finalGender = document.querySelector('input[name="gender"]:checked').value;
+            
+            document.getElementById('step-manual').classList.add('hidden-step');
+            processAndShowWish(finalAge, finalGender);
+        }
+
+        // --- XỬ LÝ LỜI CHÚC ĐỘC QUYỀN MỖI NGƯỜI ---
+        function processAndShowWish(age, gender) {
+            let receiver = ''; 
+            let sender = '';   
+            let arrayWishes = [];
+
+            // Thiết lập danh xưng & ngân hàng lời chúc ngẫu nhiên
+            if (age > 16) {
+                receiver = (gender === 'male') ? 'anh' : 'chị';
+                sender = 'em';
+                const trait = (gender === 'male') ? 'đẹp trai, phong độ' : 'xinh gái, rạng rỡ';
+                
+                arrayWishes = [
+                    `Chúc ${receiver} ngày 1/6 thật vui vẻ! Lớn rồi nhưng tâm hồn vẫn phải luôn tươi trẻ nhé. Chúc ${receiver} ngày càng ${trait}. 1/6 không ai tặng quà thì có ${sender} tặng cái Giấy Khen này nè! 🎁💖`,
+                    `Dù ${receiver} đã ${age} tuổi nhưng trong mắt ${sender} vẫn luôn là một "em bé" ${trait} đáng yêu! Chúc ${receiver} ngày Quốc tế Thiếu nhi cười thật nhiều và gặt hái nhiều thành công nha! ✨`,
+                    `Tèn ten! Gửi ngàn lời chúc đến ${receiver} nhân ngày thiếu nhi. Chúc ${receiver} mãi giữ được nụ cười rạng rỡ, bớt suy nghĩ lại và luôn là người vô tư, hạnh phúc nhất! 🎈🧸`
+                ];
+            } 
+            else if (age === 16) {
+                receiver = 'bạn';
+                sender = 'mình';
+                const trait = (gender === 'male') ? 'đẹp trai, cool ngầu' : 'xinh gái, kute';
+
+                arrayWishes = [
+                    `Tuổi 16 bẻ gãy sừng trâu nhưng 1/6 vẫn phải có quà! Chúc ${receiver} mùng 1/6 tràn ngập niềm vui, lúc nào cũng ${trait} và yêu đời nhé! 🧸✨`,
+                    `Chúc người bạn siêu ${trait} của ${sender} một ngày Quốc tế Thiếu nhi bùng nổ! Chúc tình bạn của chúng ta luôn vô tư và vui vẻ như những đứa trẻ! 🎉`,
+                    `1/6 vui vẻ nhé ${receiver}! Dù có lớn thế nào thì hôm nay vẫn là ngày của chúng mình. Cầm tạm tờ Giấy Khen này làm quà tinh thần nha! 🎁`
+                ];
+            } 
+            else { 
+                receiver = 'em';
+                sender = 'anh/chị'; 
+                const trait = (gender === 'male') ? 'đẹp trai, lanh lợi' : 'xinh xắn, đáng yêu';
+
+                arrayWishes = [
+                    `Chúc ${receiver} cưng ngày Quốc tế Thiếu nhi thật nhiều niềm vui! Hay ăn chóng lớn, ngoan ngoãn, học giỏi và ngày càng ${trait} nhé! Đi đòi bố mẹ quà ngay đi! 🎉🎈`,
+                    `Hôm nay là ngày của ${receiver} đó! ${sender} chúc bé cưng nhận được thật nhiều quà, luôn tươi cười và giữ vững danh hiệu "Bé Ngoan" này nha! 🧸✨`,
+                    `Bé ngoan của ${sender} 1/6 vui vẻ! Chúc ${receiver} lúc nào cũng ${trait} và lém lỉnh như bây giờ. Lớn nhanh ${sender} thương! 🎁💖`
+                ];
+            }
+
+            // Chọn ngẫu nhiên 1 câu chúc từ mảng
+            let finalWish = arrayWishes[Math.floor(Math.random() * arrayWishes.length)];
+
+            // Thêm đuôi chúc thi Đại học nếu đúng 18 tuổi (2k8 năm 2026)
+            if (age === 18) {
+                finalWish += `\n\n🎓 Đặc biệt năm nay 18 tuổi bùng nổ! Chúc ${receiver} ôn thi Tốt nghiệp THPT Quốc gia thật tốt, giữ tinh thần thép, tự tin chiến thắng và đỗ ngay nguyện vọng 1 nhé! Cánh cửa Đại học đang vẫy gọi, cố lênnn!!! 🌟📚💪`;
+            }
+
+            // Tạo tên người nhận trên giấy khen
+            const titleGender = (gender === 'male') ? 'Bé Trai' : 'Bé Gái';
+            document.getElementById('cert-name').innerText = `${titleGender} ${age} Tuổi`;
+            document.getElementById('cert-content').innerText = finalWish;
+
+            // Đưa ảnh đã tải vào làm ảnh thẻ trên phiếu
+            document.getElementById('cert-avatar').src = uploadedImageSrc;
+
+            const stepWish = document.getElementById('step-wish');
+            stepWish.classList.remove('hidden-step');
+            stepWish.classList.add('fade-in');
+
+            startConfetti();
+        }
+
+        // --- HÀM TẢI ẢNH PHIẾU BÉ NGOAN ---
+        function downloadCertificate() {
+            const btn = document.getElementById('btn-download');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '⏳ Đang tạo ảnh...';
+            
+            const certNode = document.getElementById('certificate');
+            
+            // Dùng html2canvas chụp lại thẻ div có id="certificate"
+            html2canvas(certNode, { 
+                scale: 2, // Tăng độ nét
+                backgroundColor: '#ffffff' // Đảm bảo nền trắng phía sau
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'Phieu_Be_Ngoan_1_6.png'; // Tên file tải về
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+                
+                btn.innerHTML = '✅ Đã tải xong!';
+                setTimeout(() => { btn.innerHTML = originalText; }, 2000);
+            });
+        }
+
+        function resetApp() {
+            document.getElementById('step-wish').classList.add('hidden-step');
+            document.getElementById('step-wish').classList.remove('fade-in');
+            document.getElementById('step-upload').classList.remove('hidden-step');
+            document.getElementById('dropzone-file').value = ''; 
+            uploadedImageSrc = ''; // Reset lại ảnh
+            stopConfetti();
+        }
+
+        // --- HIỆU ỨNG PHÁO GIẤY ---
+        let confettiPlayers = [];
+        let canvas = document.getElementById('confetti');
+        let ctx = canvas.getContext('2d');
+        let animationId;
+
+        function startConfetti() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            confettiPlayers = [];
+            for (let i = 0; i < 150; i++) {
+                confettiPlayers.push(createConfetti());
+            }
+            renderConfetti();
+        }
+
+        function stopConfetti() {
+            cancelAnimationFrame(animationId);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function createConfetti() {
+            const colors = ['#ff718d', '#fdff6a', '#71b7ff', '#6cff9e', '#b871ff'];
+            return {
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height - canvas.height,
+                size: Math.random() * 10 + 5,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                speed: Math.random() * 3 + 2,
+                angle: Math.random() * 360,
+                spin: Math.random() * 0.2 - 0.1,
+                fallRate: Math.random() * 0.1 + 0.05
+            };
+        }
+
+        function renderConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettiPlayers.forEach(p => {
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.angle);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                ctx.restore();
+
+                p.y += p.speed;
+                p.x += Math.sin(p.angle) * 2;
+                p.angle += p.spin;
+
+                if (p.y > canvas.height) {
+                    p.y = -20;
+                    p.x = Math.random() * canvas.width;
+                }
+            });
+            animationId = requestAnimationFrame(renderConfetti);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
